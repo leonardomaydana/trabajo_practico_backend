@@ -1,6 +1,6 @@
-CREATE DATABASE sebastian_winter_cli_trabajo_practico;
+CREATE DATABASE trabajo_practico_backend;
 
-USE sebastian_winter_cli_trabajo_practico;
+USE trabajo_practico_backend;
 
 CREATE TABLE users (
   id VARCHAR(255) PRIMARY KEY,

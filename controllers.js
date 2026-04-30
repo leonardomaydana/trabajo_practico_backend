@@ -1,101 +1,53 @@
-import { db } from "node:crypto";
+import { db } from "./config.js"
 
 const getUsers = async () => {
-    const q = `SELECT * FROM users`
-    const [response] = await db.query(q)
-
-    if (response-lenght === 0) {
-        return "No hay usuarios registrados";
-    }
-
-    return response;
-
+  const q = `SELECT * FROM users`
+  const [response] = await db.query(q)
+  return response
 }
 
-const getUserById = async (id) => {
-    if (!id) {
-        return "Por favor ingresar un ID válido"
-    }
+// declaración de función → enseñarle a la pc lo que tiene que hacer
+const createUser = async (username, email, password) => {
+  // VALIDAR
+  if (!username || !email || !password) {
+    return "Data invalida, necesitas enviar username, email y password para registrar un usuario."
+  }
 
-    const q = `SELECT * FROM users WHERE id = ?`
-    const [response] = await db.query(q, [id])
-    
+  if (!email.endsWith("@gmail.com")) {
+    return "El correo electrónico debería terminar en gmail.com"
+  }
 
- if (response.length === 0) {
-    return "Usuario no encontrado"
- }
+  const q = `INSERT INTO users (id, username, email, password) VALUES (?,?,?,?)`
 
- return response [0];
+  const [response] = await db.query(q, [crypto.randomUUID(), username, email, password])
 
-
-}
-
-const createUsers = async (username, email, password) => {
-
-    if (username === undefined || email === undefined || password === undefined) {
-        return "Dato invalido, necesitas enviar username, email y password para registrar un usuario"
-    }
-
-    if (!email.endsWith("@gmail.com")) {
-        return "Por favor ingrese un correo electronico válido (@gmail.com)"
-    }
-
-    if (!password.length < 5) {
-        return "La contraseña debe contener como mínimo 5 caracteres"
-    }
-
-
-    const q = `INSERT INTO users (id, username, email, password) VALUES (?,?,?,?)`
-
-    const [response] = await db.query(q, [crypto.randomUUID(), username, email, password])
-
-        return "Usuario creado exitosamente";
+  if (response.serverStatus === 2) {
+    return "Usuario creado con éxito."
+  }
 }
 
 const updateUser = async (id, updates) => {
+  if (!id) {
+    return "ID requerido"
+  }
 
-    const q = `UPDATE users SET username = ?, email = ?, password = ? WHERE id = ?`
-    
-    const { username, email, password } = updates;
-    const [response] = await db.query(q, [username, email, password, id])
+  const q = `UPDATE users SET username = ?, email = ?, password = ? WHERE id = ?`
+  const { username, email, password } = updates;
+  const [response] = await db.query(q, [username, email, password, id])
 
-    if (!id) {
-        return "ID requerido"
-    }
-
-    if (response.affectedRows === 0) {
-        return "Usuario no encontrado";
-    }
-
-    return "Usuario actualizado exitosamente";
-
+  if (response.affectedRows === 0) {
+    return "Usuario no encontrado";
+  }
+  return "Usuario actualizado exitosamente";
 }
 
 const deleteUser = async (id) => {
-    const q = ` DELETE from users WHERE id = ?;`
-    const [response] = await db.query(q, [id]);
+  const q = `DELETE from users WHERE id = ?;`
+  const [response] = await db.query(q, [id]);
 
-    if (!id) {
-        return "ID requerido"
-    }
-
-    if (response.affectedRows === 0) {
-        return "Usuario no encontrado";
-    }
-
-        return "Usuario eliminado exitosamente"
-
+  if (response.serverStatus === 2) {
+    return "Usuario/s eliminado/s"
+  }
 }
 
-const deleteAllUsers = async () => {
-    const q = `DELETE FROM users`
-    const [response] = await db.query(q)
-
-    if (response.affectedRows === 0) {
-        return "No hay usuarios para eliminar";
-    }
-
-    return "Usuarios eliminados exitosamente";
-}
-
-export { getUsers, getUserById, createUsers, updateUser, deleteUser, deleteAllUsers };
+export { getUsers, createUser, updateUser, deleteUser }
