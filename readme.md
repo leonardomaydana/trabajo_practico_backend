@@ -29,6 +29,7 @@ CREATE TABLE users (
   email VARCHAR(255),
   password VARCHAR(255)
 );
+```
 
 ## 📁 Estructura del proyecto
 ├── config.js
@@ -92,7 +93,7 @@ Base de datos MySQL con mysql2/promise
 Generación de ID con crypto.randomUUID()
 Proyecto modularizado (separación en controladores)
 
-##🚀 Estado del proyecto
+## 🚀 Estado del proyecto
 
 ✔ CRUD funcional
 ✔ Validaciones implementadas
